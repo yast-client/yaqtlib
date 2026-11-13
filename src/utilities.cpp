@@ -338,7 +338,7 @@ FormattedText Utilities::getMessagePreview(const QVariantMap &messageContent, bo
         int value = messageContent.value("value").toInt();
         if (emoji == "🎯") {
             // Dart
-            emoji += " ";
+            emoji += ' ';
             switch (value) {
             case 0:
                 return emoji + tr("Dart: throwing…", "0");
@@ -358,7 +358,7 @@ FormattedText Utilities::getMessagePreview(const QVariantMap &messageContent, bo
             }
         } else if (emoji == "🎲") {
             // Regular dice
-            emoji += " ";
+            emoji += ' ';
             if (value >= 1 && value <= 6)
                 return emoji + tr("Dice: %n", "", value);
             return emoji + tr("Dice: rolling…");
@@ -587,7 +587,7 @@ QString Utilities::getUnknownUserName(const QVariantMap &user) {
 QString Utilities::getUserName(const QVariantMap &userInformation) {
     const QString firstName = userInformation.value(FIRST_NAME).toString();
     const QString lastName = userInformation.value(LAST_NAME).toString();
-    const QString result = QString(firstName + " " + lastName).trimmed();
+    const QString result = QString(firstName + ' ' + lastName).trimmed();
     if (!result.isEmpty())
         return result;
 
