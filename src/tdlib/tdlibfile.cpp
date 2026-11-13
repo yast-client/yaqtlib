@@ -81,7 +81,7 @@ TDLibFileBase::Changes TDLibFileBase::updateFileInfo(const QVariantMap &file) {
         updateField(expected_size, file.value(EXPECTED_SIZE).toLongLong(), Change::ExpectedSize);
         updateField(size, file.value(SIZE).toLongLong(), Change::Size);
 
-        const QVariantMap local(file.value(LOCAL).toMap());
+        const QVariantMap local = file.value(LOCAL).toMap();
         updateField(download_offset, local.value(DOWNLOAD_OFFSET).toLongLong(), Change::DownloadOffset);
         updateField(downloaded_prefix_size, local.value(DOWNLOADED_PREFIX_SIZE).toLongLong(), Change::DownloadedPrefixSize);
         updateField(downloaded_size, local.value(DOWNLOADED_SIZE).toLongLong(), Change::DownloadedSize);
@@ -91,7 +91,7 @@ TDLibFileBase::Changes TDLibFileBase::updateFileInfo(const QVariantMap &file) {
         updateField(is_downloading_completed, local.value(IS_DOWNLOADING_COMPLETED).toBool(), Change::DownloadingCompleted);
         updateField(path, local.value(PATH).toString(), Change::Path);
 
-        const QVariantMap remote(file.value(REMOTE).toMap());
+        const QVariantMap remote = file.value(REMOTE).toMap();
         updateField(uploaded_size, remote.value(UPLOADED_SIZE).toLongLong(), Change::UploadedSize);
         updateField(is_uploading_active, remote.value(IS_UPLOADING_ACTIVE).toBool(), Change::UploadingActive);
         updateField(is_uploading_completed, remote.value(IS_UPLOADING_COMPLETED).toBool(), Change::UploadingCompleted);
@@ -182,7 +182,7 @@ bool TDLibFile::load() {
 }
 
 bool TDLibFile::downloadFile() {
-    constexpr int DownloadHoldOffMs = 500;
+    constexpr int DownloadHoldOffMs = 1000;
 
     if (id && tdLibWrapper && !downloadHoldOffTimer.isActive() &&
         !is_downloading_active && !is_downloading_completed && can_be_downloaded) {
