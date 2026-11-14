@@ -29,12 +29,6 @@ ForumTopicsModel::ForumTopicsModel(TDLibWrapper *tdLibWrapper, Utilities *utilit
     connect(tdLibWrapper, &TDLibWrapper::messagesDeleted, this, &ForumTopicsModel::handleMessagesDeleted);
     connect(tdLibWrapper, &TDLibWrapper::forumTopicNotFound, this, &ForumTopicsModel::handleForumTopicNotFound);
 
-    // Don't start the timer until we have at least one forum topic
-    relativeTimeRefreshTimer = new QTimer(this);
-    relativeTimeRefreshTimer->setSingleShot(false);
-    relativeTimeRefreshTimer->setInterval(30000);
-    connect(relativeTimeRefreshTimer, &QTimer::timeout, this, &ForumTopicsModel::handleRelativeTimeRefreshTimer);
-
     this->chatId = chatId;
     this->tdLibWrapper->getForumTopics(chatId);
 }
@@ -186,7 +180,7 @@ void ForumTopicsModel::handleForumTopicsReceived(qlonglong chatId, int totalCoun
         this->nextOffsetForumTopicId = nextOffsetForumTopicId;
 
         emit forumTopicsReceived();
-        enableRefreshTimer();
+        tryEnableRefreshTimer();
     }
 }
 
@@ -230,7 +224,7 @@ void ForumTopicsModel::insertNewTopic(const QVariantMap &topic) {
     }
     endInsertRows();
 
-    enableRefreshTimer();
+    tryEnableRefreshTimer();
 }
 
 int ForumTopicsModel::updateForumTopicOrder(const int index) {
@@ -331,17 +325,32 @@ void ForumTopicsModel::handleForumTopicReceived(qlonglong chatId, int forumTopic
         insertNewTopic(topic);
 }
 
-void ForumTopicsModel::enableRefreshTimer() {
-    // Start timestamp refresh timer if not yet active (usually when the first visible chat is discovered)
-    if (!relativeTimeRefreshTimer->isActive()) {
-        LOG("Enabling refresh timer");
-        relativeTimeRefreshTimer->start();
+void ForumTopicsModel::setRefreshTimerEnabled(bool enabled) {
+    if (refreshTimerEnabled != enabled) {
+        refreshTimerEnabled = enabled;
+        tryEnableRefreshTimer();
+        emit refreshTimerEnabledChanged();
     }
 }
 
-void ForumTopicsModel::handleRelativeTimeRefreshTimer() {
-    LOG("Refreshing timestamps");
-    emit dataChanged(index(0), index(topics.size() - 1), {ForumTopic::RoleLastMessageDate});
+void ForumTopicsModel::tryEnableRefreshTimer() {
+    // Start timestamp refresh timer if not yet active (usually when the first visible chat is discovered)
+    if (refreshTimerEnabled) {
+        if (!relativeTimeRefreshTimer.isActive()) {
+            LOG("Enabling refresh timer");
+            relativeTimeRefreshTimer.start(30000, this);
+        }
+    } else
+        relativeTimeRefreshTimer.stop();
+}
+
+void ForumTopicsModel::timerEvent(QTimerEvent *event) {
+    if (event->timerId() == relativeTimeRefreshTimer.timerId()) {
+        LOG("Refreshing timestamps");
+        if (!topics.isEmpty())
+            emit dataChanged(index(0), index(topics.size() - 1), {ForumTopic::RoleLastMessageDate});
+    } else
+        QObject::timerEvent(event);
 }
 
 void ForumTopicsModel::handleMessageContentUpdated(qlonglong chatId, qlonglong messageId, const QVariantMap &content) {

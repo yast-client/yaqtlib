@@ -31,12 +31,6 @@ ChatListModel::ChatListModel(TDLibWrapper *tdLibWrapper, Settings *settings) :
     connect(settings, &Settings::unreadCountIncludeMutedChanged, this, &ChatListModel::unreadChatCountChanged);
     connect(settings, &Settings::unreadCountIncludeMutedChanged, this, &ChatListModel::unreadMessageCountChanged);
 
-    // Don't start the timer until we have at least one chat
-    relativeTimeRefreshTimer = new QTimer(this);
-    relativeTimeRefreshTimer->setSingleShot(false);
-    relativeTimeRefreshTimer->setInterval(30000);
-    connect(relativeTimeRefreshTimer, &QTimer::timeout, this, &ChatListModel::handleRelativeTimeRefreshTimer);
-
     connect(this, &ChatListModel::rowsInserted, this, &ChatListModel::countChanged);
     connect(this, &ChatListModel::rowsRemoved, this, &ChatListModel::countChanged);
     connect(this, &ChatListModel::modelReset, this, &ChatListModel::countChanged);
@@ -258,15 +252,15 @@ void ChatListModel::handleChatRolesChanged(qlonglong chatId, const QVector<int> 
 
 void ChatListModel::tryEnableRefreshTimer() {
     // Start timestamp refresh timer if not yet active (usually when the first visible chat is discovered)
-    bool active = relativeTimeRefreshTimer->isActive();
+    const bool active = relativeTimeRefreshTimer.isActive();
     if (refreshTimerEnabled) {
         if (!active) {
             LOG("Enabling refresh timer");
-            relativeTimeRefreshTimer->start();
+            relativeTimeRefreshTimer.start(30000, this);
         }
     } else if (active) {
         LOG("Disabling refresh timer");
-        relativeTimeRefreshTimer->stop();
+        relativeTimeRefreshTimer.stop();
     }
 }
 
@@ -361,9 +355,13 @@ void ChatListModel::handleMessageSendSucceeded(qlonglong chatId, qlonglong oldMe
     }
 }
 
-void ChatListModel::handleRelativeTimeRefreshTimer() {
-    LOG("Refreshing timestamps");
-    emit dataChanged(index(0), index(chatList.size() - 1), {ChatData::RoleLastMessageDate});
+void ChatListModel::timerEvent(QTimerEvent *event) {
+    if (event->timerId() == relativeTimeRefreshTimer.timerId()) {
+        LOG("Refreshing timestamps");
+        if (!chatList.isEmpty())
+            emit dataChanged(index(0), index(chatList.size() - 1), {ChatData::RoleLastMessageDate});
+    } else
+        QObject::timerEvent(event);
 }
 
 

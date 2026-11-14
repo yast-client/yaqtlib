@@ -4,7 +4,7 @@
 #pragma once
 
 #include <QAbstractListModel>
-#include <QTimer>
+#include <QBasicTimer>
 
 #include "tdlib/tdlibwrapper.h"
 #include "forumtopic.h"
@@ -12,6 +12,7 @@
 class ForumTopicsModel : public QAbstractListModel {
     Q_OBJECT
     Q_PROPERTY(qlonglong chatId MEMBER chatId NOTIFY chatIdChanged)
+    Q_PROPERTY(bool refreshTimerEnabled MEMBER refreshTimerEnabled WRITE setRefreshTimerEnabled NOTIFY refreshTimerEnabledChanged)
 
     friend class ForumTopicMessagesModel;
 
@@ -22,11 +23,14 @@ public:
     virtual int rowCount(const QModelIndex &) const override;
     virtual QVariant data(const QModelIndex &index, int role) const override;
 
+    void setRefreshTimerEnabled(bool enabled);
+
     Q_INVOKABLE void reset();
     Q_INVOKABLE void loadMore();
 
 signals:
     void chatIdChanged();
+    void refreshTimerEnabledChanged();
     void forumTopicsReceived();
     void highlightedForumTopicReceived();
 
@@ -42,20 +46,22 @@ private slots:
     void handleForumTopicNotFound(qlonglong chatId, int forumTopicId);
     // TODO: (not only here) handle updateMessageSendFailed
 
-    void handleRelativeTimeRefreshTimer();
+protected:
+    virtual void timerEvent(QTimerEvent *event) override;
 
 private:
     void insertNewTopic(const QVariantMap &topic);
     int updateForumTopicOrder(const int index);
     void handleForumTopicRolesChanged(int forumTopicIndex, const QVector<int> changedRoles, qlonglong prevLastMessageId = 0);
 
-    void enableRefreshTimer();
+    void tryEnableRefreshTimer();
 
 private:
     TDLibWrapper *tdLibWrapper;
     Utilities *utilities;
 
-    QTimer *relativeTimeRefreshTimer;
+    bool refreshTimerEnabled = false;
+    QBasicTimer relativeTimeRefreshTimer;
     QList<ForumTopic*> topics;
     QHash<int, int> topicIndexMap;
     QHash<qlonglong, int> topicLastMessageIdIndexMap;

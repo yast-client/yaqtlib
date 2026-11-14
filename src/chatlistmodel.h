@@ -5,7 +5,7 @@
 #pragma once
 
 #include <QAbstractListModel>
-#include <QTimer>
+#include <QBasicTimer>
 
 #include "tdlib/tdlibwrapper.h"
 #include "settings.h"
@@ -63,10 +63,11 @@ protected slots:
 private slots:
     void handleChatRolesChanged(qlonglong chatId, const QVector<int> changedRoles);
     void handleMessageSendSucceeded(qlonglong chatId, qlonglong oldMessageId, qlonglong messageId, const QVariantMap &message);
-    void handleRelativeTimeRefreshTimer();
 
 protected:
     virtual void doLoad();
+
+    virtual void timerEvent(QTimerEvent *event) override;
 
 private:
     struct ListChatData {
@@ -94,7 +95,7 @@ protected:
     bool loading = false;
 
 private:
-    QTimer *relativeTimeRefreshTimer;
+    QBasicTimer relativeTimeRefreshTimer;
     bool refreshTimerEnabled = false;
     QList<ListChatData*> chatList;
     QHash<qlonglong, int> chatIndexMap;
