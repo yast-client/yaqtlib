@@ -413,7 +413,7 @@ bool FullFormattedText::handleTextLink(const QString &link) {
     if (link.startsWith("revealSpoiler://")) {
         bool ok;
         int i = link.mid(16).toInt(&ok);
-        if (ok && i >= 0 && i <= entities.length()) {
+        if (ok && i >= 0 && i < entities.length()) {
             entities[i].typeData = true;
             emit parsedTextChanged();
         }
