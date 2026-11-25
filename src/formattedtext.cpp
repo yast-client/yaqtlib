@@ -49,11 +49,13 @@ FormattedTextEntity::FormattedTextEntity(const QVariantMap &entityType) {
 
     switch (this->type) {
     case Type::TextUrl:
-        typeData = entityType.value("url").toString();
+        typeData = entityType.value(URL).toString();
+        break;
     case Type::MentionName:
-        typeData = entityType.value("user_id").toLongLong();
+        typeData = entityType.value(USER_ID).toLongLong();
+        break;
     case Type::CustomEmoji:
-        typeData = entityType.value("custom_emoji_id").toLongLong();
+        typeData = entityType.value(CUSTOM_EMOJI_ID).toLongLong();
         break;
     case Type::Spoiler:
         typeData = false;
