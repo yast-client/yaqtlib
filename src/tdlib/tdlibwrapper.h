@@ -230,8 +230,10 @@ public:
     Q_INVOKABLE TDLibResponse *sendRequestWithId(const QVariantMap &requestObject);
     TDLibResponse *sendRequestWithId(const QVariantMap &requestObject, QObject *receiver, ResponseSlot slot);
 
+    Q_INVOKABLE inline void reopenInstance() { close(false); }
+
     // Direct TDLib functions
-    Q_INVOKABLE void close();
+    void close(bool finish);
     Q_INVOKABLE void setLogVerbosityLevel(int level);
     Q_INVOKABLE void setAuthenticationPhoneNumber(const QString &phoneNumber);
     Q_INVOKABLE void checkAuthenticationCode(const QString &authenticationCode);

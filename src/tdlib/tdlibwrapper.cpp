@@ -169,8 +169,7 @@ TDLibWrapper::TDLibWrapper(Settings *settings, QObject *parent) :
 TDLibWrapper::~TDLibWrapper() {
     LOG("Closing TDLib instance...");
     if (this->authorizationState != AuthorizationState::Closed) {
-        this->isClosing = true;
-        this->close();
+        this->close(true);
         while (this->authorizationState != AuthorizationState::Closed)
             QCoreApplication::processEvents(QEventLoop::AllEvents, 1000);
     }
@@ -2051,8 +2050,11 @@ void TDLibWrapper::searchEmojis(const QString &text) {
                       });
 }
 
-void TDLibWrapper::close() {
-    sendRequest(QVariantMap{{_TYPE, "close"}});
+void TDLibWrapper::close(bool finish) {
+    if (isClosing) return;
+    if (finish) isClosing = true;
+    // if finish = false, we are just reopening the instance
+    sendRequest({{_TYPE, "close"}});
 }
 
 void TDLibWrapper::toggleSupergroupIsForum(qlonglong supergroupId, bool isForum, bool hasForumTabs) {
