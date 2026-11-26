@@ -11,6 +11,8 @@ namespace {
     const QString PATH_PREFIX = QStringLiteral("path_prefix");
 }
 
+const QString WebProxyCarrier::CLOSE_DATA = QStringLiteral("{\"t\":\"close\"}");
+
 WebProxyManager::WebProxyManager(TDLibWrapper *tdLibWrapper, QObject *parent) :
     QObject(parent),
     tdLibWrapper(tdLibWrapper)

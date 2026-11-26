@@ -11,6 +11,10 @@ class WebProxyCarrier : public QObject {
 public:
     using QObject::QObject;
 
+    // See TDLib updateWebProxyCarrierClosed documentation for more info
+    // The carrier is expected to send this to the web view on destruction
+    static const QString CLOSE_DATA;
+
     virtual void processData(const QString &data) = 0;
 };
 
