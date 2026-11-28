@@ -56,7 +56,6 @@ public:
     Q_INVOKABLE static QString getMessageCallText(const QVariantMap &messageCall, bool outgoing);
     Q_INVOKABLE static QString getMessageGroupCallText(const QVariantMap &messageGroupCall, bool outgoing);
 
-    Q_INVOKABLE static QVariantMap newFormattedText(const QString &text, const QVariantList &entities = QVariantList());
     Q_INVOKABLE static QVariantMap enhanceInputText(const QString &text);
 
 

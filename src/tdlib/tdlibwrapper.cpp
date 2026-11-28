@@ -94,6 +94,7 @@ namespace {
     const QString MAIN_PROFILE_TAB("main_profile_tab");
     const QString UNPAID_MESSAGES_TOKEN("unpaid_messages_token");
     const QString CARRIER_ID("carrier_id");
+    const QString IS_ANONYMOUS("is_anonymous");
 
     const QString EXTRA_RECENTLY_FOUND("recentlyFound");
     const QString EXTRA_OPEN_DIRECTLY("openDirectly");
@@ -569,19 +570,19 @@ void TDLibWrapper::sendPollMessage(qlonglong chatId, const QString &question, co
     LOG("Sending poll message" << chatId << question << replyToMessageId);
     QVariantMap inputMessageContent{
         {_TYPE, "inputMessagePoll"},
-        {"question", Utilities::newFormattedText(question)},
-        {"is_anonymous", anonymous},
+        {"question", QVariantMap{{TEXT, question}}},
+        {IS_ANONYMOUS, anonymous},
         {"allows_multiple_answers", multiple},
         {"allows_revoting", revoting},
         {"shuffle_options", shuffle}
     };
 
     if (!description.isEmpty())
-        Utilities::newFormattedText(description);
+        inputMessageContent.insert("description", QVariantMap{{TEXT, description}});
 
     QVariantList newOptions;
     for (const QString &option : options)
-        newOptions.append(QVariantMap{{_TYPE, "inputPollOption"}, {TEXT, Utilities::newFormattedText(option)}});
+        newOptions.append(QVariantMap{{_TYPE, "inputPollOption"}, {TEXT, QVariantMap{{TEXT, option}}}});
     inputMessageContent.insert(OPTIONS, newOptions);
 
     QVariantMap pollType;
@@ -589,7 +590,7 @@ void TDLibWrapper::sendPollMessage(qlonglong chatId, const QString &question, co
         pollType.insert(_TYPE, "inputPollTypeQuiz");
         pollType.insert("correct_option_ids", correctOptions);
         if (!explanation.isEmpty())
-            pollType.insert("explanation", Utilities::newFormattedText(explanation));
+            pollType.insert("explanation", QVariantMap{{TEXT, explanation}});
     } else {
         pollType.insert(_TYPE, "inputPollTypeRegular");
         pollType.insert("allow_adding_options", allowAddingOptions);
@@ -1234,7 +1235,7 @@ void TDLibWrapper::setChatDraftMessage(qlonglong chatId, qlonglong replyToMessag
             {_TYPE, "draftMessage"},
             {"content", QVariantMap{
                 {_TYPE, "draftMessageContentText"},
-                {TEXT, Utilities::newFormattedText(draft)}
+                {TEXT, QVariantMap{{TEXT, draft}}}
             }}
         };
         if (replyToMessageId != 0)
@@ -2916,7 +2917,7 @@ void TDLibWrapper::addPollOption(qlonglong chatId, qlonglong messageId, const QS
         {MESSAGE_ID, messageId},
         {"option", QVariantMap{
             {_TYPE, "inputPollOption"},
-            {TEXT, Utilities::newFormattedText(text)}
+            {TEXT, QVariantMap{{TEXT, text}}}
         }}
     });
 }

@@ -96,13 +96,6 @@ struct Utilities::FormattedTextReplacement {
         : startIndex(startIndex), length(length), type(type), plainText(plainText) {}
 };
 
-QVariantMap Utilities::newFormattedText(const QString &text, const QVariantList &entities) {
-    QVariantMap formattedText{{_TYPE, "formattedText"}, {TEXT, text}};
-    if (entities.length() > 0)
-        formattedText.insert(ENTITIES, entities);
-    return formattedText;
-}
-
 bool Utilities::replacementsSorter(const FormattedTextReplacement &a, const FormattedTextReplacement &b) {
     return a.startIndex < b.startIndex;
 }
@@ -148,8 +141,8 @@ QVariantMap Utilities::enhanceInputText(const QString &originalText) {
     QList<FormattedTextReplacement> replacements;
     replacements += findFormattedTextReplacements(AT_METION_ID_RE, text, "textEntityTypeMentionName", USER_ID);
 
-    const QVariantList entities = Utilities::formattedTextEntitiesFromReplacements(replacements, text);
-    return newFormattedText(text, entities);
+    const QVariantList entities = formattedTextEntitiesFromReplacements(replacements, text);
+    return {{TEXT, text}, {ENTITIES, entities}};
 }
 
 QString Utilities::enhanceMessageText(const QVariantMap &formattedText, bool ignoreEntities, bool escapeReserved) {
