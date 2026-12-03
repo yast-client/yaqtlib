@@ -472,6 +472,7 @@ public:
     Q_INVOKABLE void getSearchedForTags(const QString &prefix = {}, const QString &extra = {}, int limit = 20);
     Q_INVOKABLE void removeSearchedForTag(const QString &tag);
     Q_INVOKABLE void clearSearchedForTags(bool cashtags = false);
+    Q_INVOKABLE void getCollectibleItemInfo(const QString &item, bool phone = false);
 
 signals:
     void authorizationStateChanged();
@@ -596,6 +597,7 @@ signals:
     void hashtagsReceived(const QStringList &hashtags, const QString &extra);
     void hashtagsChanged();
     void searchedForTagsChanged();
+    void collectibleItemInfoReceived(const QVariantMap &info, const QString &item, bool isPhone);
 
     // Link types
     void internalLinkTypeProxyReceived(const QString &server, int port, const QVariantMap &type);

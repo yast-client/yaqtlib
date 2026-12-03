@@ -288,6 +288,7 @@ void TDLibWrapper::initializeTDLibReceiver() {
     connect(tdLibReceiver, &TDLibReceiver::webProxyCarrierClosed, this, &TDLibWrapper::webProxyCarrierClosed);
     connect(tdLibReceiver, &TDLibReceiver::animatedEmojiMessageClicked, this, &TDLibWrapper::animatedEmojiMessageClicked);
     connect(tdLibReceiver, &TDLibReceiver::hashtagsReceived, this, &TDLibWrapper::hashtagsReceived);
+    connect(tdLibReceiver, &TDLibReceiver::collectibleItemInfoReceived, this, &TDLibWrapper::collectibleItemInfoReceived);
 }
 
 void TDLibWrapper::initializeTDLibData() {
@@ -3175,4 +3176,18 @@ void TDLibWrapper::removeSearchedForTag(const QString &tag) {
 void TDLibWrapper::clearSearchedForTags(bool cashtags) {
     LOG("Clearing searched for tags, cashtags:" << cashtags);
     sendRequest({{_TYPE, "clearSearchedForTags"}, {"clear_cashtags", cashtags}, {_EXTRA, EXTRA_SEARCHED_FOR_TAGS}});
+}
+
+void TDLibWrapper::getCollectibleItemInfo(const QString &item, bool phone) {
+    LOG("Getting collectible item info phone:" << phone << item);
+    QVariantMap type;
+    QString extra = item;
+    if (phone) {
+        type.insert(_TYPE, "collectibleItemTypePhoneNumber");
+        type.insert(PHONE_NUMBER, item);
+    } else {
+        type.insert(_TYPE, "collectibleItemTypeUsername");
+        type.insert(USERNAME, item);
+    }
+    sendRequest({{_TYPE, "getCollectibleItemInfo"}, {TYPE, type}, {_EXTRA, item + (phone ? '!' : ' ')}});
 }

@@ -1436,3 +1436,12 @@ void TDLibReceiver::processHashtags(const QVariantMap &data) {
     LOG("Received hashtags" << extra << hashtags.length());
     emit hashtagsReceived(hashtags, extra);
 }
+
+void TDLibReceiver::processCollectibleItemInfo(const QVariantMap &data) {
+    QVariantMap info = data;
+    QString item = info.take(_EXTRA).toString();
+    bool phone = item.endsWith('!');
+    item.chop(1);
+    LOG("Collectible item info received phone:" << phone << item);
+    emit collectibleItemInfoReceived(info, item, phone);
+}

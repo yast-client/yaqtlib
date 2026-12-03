@@ -172,6 +172,7 @@ signals:
     void webProxyCarrierClosed(int carrierId);
     void animatedEmojiMessageClicked(qlonglong chatId, qlonglong messageId, const QVariantMap &sticker);
     void hashtagsReceived(const QStringList &hashtags, const QString &extra);
+    void collectibleItemInfoReceived(const QVariantMap &info, const QString &item, bool isPhone);
 
 private:
     typedef void (TDLibReceiver::*Handler)(const QVariantMap &);
@@ -315,6 +316,7 @@ private:
         {"updateWebProxyCarrierClosed", &TDLibReceiver::processUpdateWebProxyCarrierClosed},
         {"updateAnimatedEmojiMessageClicked", &TDLibReceiver::processUpdateAnimatedEmojiMessageClicked},
         {"hashtags", &TDLibReceiver::processHashtags},
+        {"collectibleItemInfo", &TDLibReceiver::processCollectibleItemInfo},
 
         // Abstract handlers defined as normal ones
         {"loginUrlInfoOpen", &TDLibReceiver::processLoginUrlInfoOpen},
@@ -478,6 +480,7 @@ private:
     void processUpdateWebProxyCarrierClosed(const QVariantMap &data);
     void processUpdateAnimatedEmojiMessageClicked(const QVariantMap &data);
     void processHashtags(const QVariantMap &data);
+    void processCollectibleItemInfo(const QVariantMap &data);
 
 public:
     void processError(const QVariantMap &data);
