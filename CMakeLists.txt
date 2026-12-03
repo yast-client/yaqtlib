@@ -22,7 +22,7 @@ set(CMAKE_AUTOMOC ON)
 add_library(yaqtlib STATIC)
 
 # tgcalls
-option(USE_CALLS "Whether to enable calls support" ON)
+option(USE_CALLS "Enable calls support" ON)
 
 if(USE_CALLS)
     target_include_directories(yaqtlib PUBLIC tg_owt/include)
@@ -162,3 +162,14 @@ target_sources(yaqtlib PRIVATE
     src/webproxymanager.h
     src/tdlib/tdconst.h
 )
+
+# QML/JS
+set(YAQT_QML_INSTALL_DIR "" CACHE PATH "Where to install the Yaqt QML module; set to empty to skip its installation")
+if (YAQT_QML_INSTALL_DIR)
+    install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/qml/" DESTINATION "${YAQT_QML_INSTALL_DIR}")
+else()
+    message(WARNING "Yaqt QML module installation is skipped")
+endif()
+
+# For Qt Creator
+set(QML_IMPORT_PATH "${QML_IMPORT_PATH};${CMAKE_SOURCE_DIR}/yaqtlib/qml" CACHE STRING "" FORCE)
