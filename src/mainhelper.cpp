@@ -68,6 +68,9 @@ MainHelper::AppContext* MainHelper::registerTypes(int argc, char *argv[], QShare
     context->setContextProperty("yaqtSettings", settings);
     qmlRegisterUncreatableType<Settings>(uri, 1, 0, "YaqtSettings", QString());
 
+    const QString appLanguage = settings->appLanguage();
+    if (!appLanguage.isEmpty()) QLocale::setDefault({appLanguage});
+
     TDLibWrapper *tdLibWrapper = new TDLibWrapper(settings, view.data());
     context->setContextProperty("tdLibWrapper", tdLibWrapper);
     qmlRegisterUncreatableType<TDLibWrapper>(uri, 1, 0, "TDLibAPI", QString());

@@ -1877,7 +1877,7 @@ void TDLibWrapper::setTdlibParameters() {
         {"use_chat_info_database", !onlineOnlyMode},
         {"use_message_database", !onlineOnlyMode},
         {"use_secret_chats", true},
-        {"system_language_code", QLocale::system().name()},
+        {"system_language_code", QLocale().name()},
         {"device_model", hardwareSettings.value("NAME", "Unknown Mobile Device").toString()},
         {"system_version", QSysInfo::prettyProductName()},
         {"application_version", appVersion},
@@ -2050,7 +2050,7 @@ void TDLibWrapper::searchEmojis(const QString &text) {
                           {_TYPE, "searchEmojis"},
                           {TEXT, text},
                           {_EXTRA, text},
-                          {"input_language_codes", QVariantList{{QLocale::system().name()}}}
+                          {"input_language_codes", QVariantList{{QLocale().name()}}}
                       });
 }
 

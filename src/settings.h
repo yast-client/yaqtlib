@@ -97,6 +97,10 @@ public:
 
     SETTING_(bool, saveCallLogs)
 
+    // TODO: use TDLib's language packs api (for custom language packs, online won't work since yast is an unofficial app)
+    // also preferably switch to id-based translations
+    SETTING_(QString, appLanguage)
+
 private:
     QSettings settings;
 };
