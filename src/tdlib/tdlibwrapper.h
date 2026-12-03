@@ -443,7 +443,6 @@ public:
     Q_INVOKABLE void unpinAllChatMessages(qlonglong chatId);
     Q_INVOKABLE void removeNotification(int groupId, int id);
     Q_INVOKABLE void removeNotificationGroup(int groupId, int maxNotificationId);
-    Q_INVOKABLE QVariantMap getMarkdownText(const QVariantMap &formattedText);
     Q_INVOKABLE void getApplicationDownloadLink();
     Q_INVOKABLE void setUserNote(qlonglong userId, const QVariantMap &note);
     Q_INVOKABLE void viewSponsoredChat(qlonglong uniqueId);
@@ -458,7 +457,6 @@ public:
     Q_INVOKABLE void openChatSimilarChat(qlonglong chatId, qlonglong openedChatId);
     Q_INVOKABLE void openBotSimilarBot(qlonglong botId, qlonglong openedBotId);
     Q_INVOKABLE void getStakeDiceState();
-    Q_INVOKABLE bool searchStringByPrefix(const QString &string, const QString &query);
     Q_INVOKABLE void getUserLink();
     Q_INVOKABLE void setMainProfileTab(const QString &type);
     Q_INVOKABLE void setSupergroupMainProfileTab(qlonglong supergroupId, const QString &type);
@@ -473,6 +471,12 @@ public:
     Q_INVOKABLE void removeSearchedForTag(const QString &tag);
     Q_INVOKABLE void clearSearchedForTags(bool cashtags = false);
     Q_INVOKABLE void getCollectibleItemInfo(const QString &item, bool phone = false);
+
+    // Synchronous functions
+    Q_INVOKABLE QVariantMap getMarkdownText(const QVariantMap &formattedText);
+    Q_INVOKABLE bool searchStringByPrefix(const QString &string, const QString &query);
+    Q_INVOKABLE QVariantMap getPhoneNumberInfoSync(const QString &prefix, const QString &languageCode);
+    Q_INVOKABLE bool phoneNumberIsAnonymous(const QString &phone);
 
 signals:
     void authorizationStateChanged();

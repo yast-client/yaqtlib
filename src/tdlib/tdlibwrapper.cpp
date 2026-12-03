@@ -95,6 +95,8 @@ namespace {
     const QString UNPAID_MESSAGES_TOKEN("unpaid_messages_token");
     const QString CARRIER_ID("carrier_id");
     const QString IS_ANONYMOUS("is_anonymous");
+    const QString PHONE_NUMBER_PREFIX("phone_number_prefix");
+    const QString LANGUAGE_CODE("language_code");
 
     const QString EXTRA_RECENTLY_FOUND("recentlyFound");
     const QString EXTRA_OPEN_DIRECTLY("openDirectly");
@@ -3190,4 +3192,12 @@ void TDLibWrapper::getCollectibleItemInfo(const QString &item, bool phone) {
         type.insert(USERNAME, item);
     }
     sendRequest({{_TYPE, "getCollectibleItemInfo"}, {TYPE, type}, {_EXTRA, item + (phone ? '!' : ' ')}});
+}
+
+QVariantMap TDLibWrapper::getPhoneNumberInfoSync(const QString &prefix, const QString &languageCode) {
+    return executeRequest({{_TYPE, "getPhoneNumberInfoSync"}, {PHONE_NUMBER_PREFIX, prefix}, {LANGUAGE_CODE, languageCode}});
+}
+
+bool TDLibWrapper::phoneNumberIsAnonymous(const QString &phone) {
+    return getPhoneNumberInfoSync(phone, "en").value(IS_ANONYMOUS).toBool();
 }
