@@ -86,10 +86,10 @@ function formatAmount(currency, amount) {
     return formattedAmount + space + symbol
 }
 
-function formatCryptoAlsoRegularAmount(data) {
+function formatCryptoAlsoRegularAmount(data, string) {
     var crypto = formatAmount(data.cryptocurrency, data.cryptocurrency_amount)
     if (data.currency && data.amount)
-        return qsTr("%1 (%2)", "Paid cryptocurrency amount, with the same amount in a traditional currency")
+        return (string || "%1 (%2)")
             .arg(crypto).arg(formatAmount(data.currency, data.amount))
     return crypto
 }
