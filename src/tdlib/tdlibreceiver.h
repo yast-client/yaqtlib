@@ -318,7 +318,7 @@ private:
         {"hashtags", &TDLibReceiver::processHashtags},
         {"collectibleItemInfo", &TDLibReceiver::processCollectibleItemInfo},
 
-        // Abstract handlers defined as normal ones
+        // Abstract handlers defined as normal ones (besides update)
         {"loginUrlInfoOpen", &TDLibReceiver::processLoginUrlInfoOpen},
         {"loginUrlInfoRequestConfirmation", &TDLibReceiver::processLoginUrlInfoRequestConfirmation},
     };
@@ -334,8 +334,9 @@ private:
 
 private:
     void receiverLoop();
-    void ok(const QVariantMap &data);
     void processReceivedDocument(const QJsonDocument &receivedJsonDocument);
+
+    void ok(const QVariantMap &data);
     void processUpdateOption(const QVariantMap &data);
     void processUpdateAuthorizationState(const QVariantMap &data);
     void processUpdateConnectionState(const QVariantMap &data);
@@ -483,5 +484,6 @@ private:
     void processCollectibleItemInfo(const QVariantMap &data);
 
 public:
+    void handleUpdate(const QVariantMap &update);
     void processError(const QVariantMap &data);
 };

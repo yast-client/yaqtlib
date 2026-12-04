@@ -352,6 +352,11 @@ TDLibResponse *TDLibWrapper::sendRequestWithId(const QVariantMap &requestObject,
     return response;
 }
 
+void TDLibWrapper::processCustomUpdate(const QVariantMap &update) {
+    LOG("Processing a manually sent update" << update.value(_TYPE).toString());
+    tdLibReceiver->handleUpdate(update);
+}
+
 void TDLibWrapper::setAuthenticationPhoneNumber(const QString &phoneNumber) {
     LOG("Setting authentication phone number" << phoneNumber);
     sendRequest({

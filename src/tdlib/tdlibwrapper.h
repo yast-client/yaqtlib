@@ -229,6 +229,7 @@ public:
     Q_INVOKABLE QVariantMap executeRequest(const QVariantMap &requestObject);
     Q_INVOKABLE TDLibResponse *sendRequestWithId(const QVariantMap &requestObject);
     TDLibResponse *sendRequestWithId(const QVariantMap &requestObject, QObject *receiver, ResponseSlot slot);
+    Q_INVOKABLE void processCustomUpdate(const QVariantMap &update); // for debugging only
 
     Q_INVOKABLE inline void reopenInstance() { close(false); }
 

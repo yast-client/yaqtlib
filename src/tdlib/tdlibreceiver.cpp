@@ -123,7 +123,7 @@ void TDLibReceiver::processReceivedDocument(const QJsonDocument &receivedJsonDoc
     }
 
     QString objectExtra = data.value(_EXTRA).toString();
-    const QRegularExpression requestWithIdExtraRe("^R(\\d+)$");
+    static const QRegularExpression requestWithIdExtraRe("^R(\\d+)$");
     const QRegularExpressionMatch requestIdMatch = requestWithIdExtraRe.match(objectExtra);
     if (requestIdMatch.hasMatch()) {
         const qlonglong requestId = requestIdMatch.captured(1).toLongLong();
@@ -145,6 +145,19 @@ void TDLibReceiver::processReceivedDocument(const QJsonDocument &receivedJsonDoc
         else
             LOG("Unhandled object type" << objectTypeName);
     }
+}
+
+void TDLibReceiver::handleUpdate(const QVariantMap &update) {
+    const QString type = update.value(_TYPE).toString();
+    if (!type.startsWith("update")) {
+        WARN("Invalid custom update received, ignoring" << type);
+        return;
+    }
+
+    if (Handler handler = handlers.value(type))
+        (this->*handler)(update);
+    else
+        WARN("Unhandled custom update" << type);
 }
 
 void TDLibReceiver::processUpdateOption(const QVariantMap &data) {
