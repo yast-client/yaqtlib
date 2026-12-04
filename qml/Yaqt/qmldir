@@ -1,2 +1,7 @@
 module Yaqt
+TDLibUser 1.0 TDLibUser.qml
+TDLibMessageSenderBase 1.0 TDLibMessageSenderBase.qml
+# TODO: better name..
+TDLibCustomEmojiStickerDataLoader 1.0 TDLibCustomEmojiStickerDataLoader.qml
+Debug 1.0 debug.js
 Currencies 1.0 currencies.js
