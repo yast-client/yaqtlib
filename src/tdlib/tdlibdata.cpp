@@ -63,6 +63,28 @@ bool TDLibData::Group::isPublic() const {
 }
 
 
+// User
+
+TDLibData::User::User(const QVariantMap &info) {
+    updateInfo(info);
+}
+
+void TDLibData::User::updateInfo(const QVariantMap &info) {
+    this->info = info;
+
+    const QString type = info.value(TYPE).toMap().value(_TYPE).toString();
+    if (type == "userTypeDeleted")
+        this->type = Type::Deleted;
+    else if (type == "userTypeRegular")
+        this->type = Type::Regular;
+    else if (type == "userTypeBot")
+        this->type = Type::Bot;
+    else
+        this->type = Type::Unknown;
+}
+
+
+
 TDLibData::TDLibData(TDLibWrapper *tdLibWrapper, TDLibReceiver *tdLibReceiver)
     : QObject(tdLibWrapper),
       tdLibWrapper(tdLibWrapper),
@@ -149,10 +171,11 @@ void TDLibData::reset() {
     LOG("Resetting");
     delete options;
     initializePropertyMaps();
-    this->myId = 0;
+    this->myId = this->serviceNotificationsChatId = 0;
     userInformation.clear();
     userPrivacySettingRules.clear();
-    usersById.clear();
+    qDeleteAll(users);
+    users.clear();
     qDeleteAll(chats);
     chats.clear();
     secretChats.clear();
@@ -160,20 +183,10 @@ void TDLibData::reset() {
     basicGroups.clear();
     qDeleteAll(superGroups);
     superGroups.clear();
+    communities.clear();
+    chatIdsByUserIds.clear();
     activeEmojiReactions.clear();
     diceEmojis.clear();
-}
-
-QVariantMap TDLibData::getUserInformation() {
-    return this->userInformation;
-}
-
-QVariantMap TDLibData::getUserInformation(qlonglong userId) {
-    return this->usersById.value(userId);
-}
-
-bool TDLibData::hasUserInformation(qlonglong userId) {
-    return this->usersById.contains(userId);
 }
 
 TDLibWrapper::UserPrivacySettingRule TDLibData::getUserPrivacySettingRule(TDLibWrapper::UserPrivacySetting userPrivacySetting) {
@@ -198,7 +211,7 @@ QVariantMap TDLibData::getSuperGroup(qlonglong groupId) const {
         return group->groupInfo;
     } else {
         VERBOSE("No super group information for ID" << groupId);
-        return QVariantMap();
+        return {};
     }
 }
 
@@ -206,7 +219,7 @@ QVariantMap TDLibData::getChat(qlonglong chatId) {
     VERBOSE("Returning chat information for ID" << chatId);
     if (this->chats.contains(chatId))
         return this->chats.value(chatId)->chatData;
-    return QVariantMap();
+    return {};
 }
 
 bool TDLibData::hasChatData(qlonglong chatId) {
@@ -246,26 +259,31 @@ void TDLibData::handleOptionUpdated(const QString &optionName, const QVariant &o
         this->userInformation = this->getUserInformation(myId);
         emit myUserIdUpdated();
         emit myUserUpdated();
-    }
+    } else if (optionName == "telegram_service_notifications_chat_id")
+        this->serviceNotificationsChatId = optionValue.toLongLong();
 }
 
-void TDLibData::handleUserUpdated(const QVariantMap &user) {
-    qlonglong userId = user.value(ID).toLongLong();
+void TDLibData::handleUserUpdated(const QVariantMap &userInfo) {
+    qlonglong userId = userInfo.value(ID).toLongLong();
     if (userId == this->myId) {
         LOG("Current user information updated");
-        this->userInformation = user;
+        this->userInformation = userInfo;
         emit myUserUpdated();
     }
-    VERBOSE("User information updated:" << user.value(USERNAMES).toMap().value(EDITABLE_USERNAME).toString() << user.value(FIRST_NAME).toString() << user.value(LAST_NAME).toString());
+    VERBOSE("User information updated:" << userInfo.value(USERNAMES).toMap().value(EDITABLE_USERNAME).toString() << userInfo.value(FIRST_NAME).toString() << userInfo.value(LAST_NAME).toString());
 
-    const bool isContact = user.value(IS_CONTACT).toBool();
-    // this also emits the signal if the user is new and it's a contact, which is used by ContactsModel
-    if (usersById.value(userId).value(IS_CONTACT).toBool() != isContact) {
+    User *user = users.value(userId);
+    bool isNew = !user;
+    if (isNew) users.insert(userId, user = new User(userInfo));
+
+    const bool isContact = userInfo.value(IS_CONTACT).toBool();
+    if (isNew || user->info.value(IS_CONTACT).toBool() != isContact) {
         LOG("User is contact updated" << userId << isContact);
         emit userIsContactUpdated(userId, isContact);
     }
 
-    updateUserInformation(userId, user);
+    user->updateInfo(userInfo);
+    processUpdatedUserInformation(userId, user, user->info.value(STATUS).toMap());
 }
 
 void TDLibData::handleUserStatusUpdated(qlonglong userId, const QVariantMap &status) {
@@ -274,29 +292,31 @@ void TDLibData::handleUserStatusUpdated(qlonglong userId, const QVariantMap &sta
         this->userInformation.insert(STATUS, status);
         emit myUserUpdated();
     }
-    QVariantMap updatedUserInformation = this->usersById.value(userId);
-    if (updatedUserInformation.value(STATUS) == status)
+    User *user = this->users.value(userId);
+    if (!user || user->info.value(STATUS).toMap() == status)
         return;
     VERBOSE("User status information updated" << userId << status.value(_TYPE).toString());
-    updatedUserInformation.insert(STATUS, status);
-    updateUserInformation(userId, updatedUserInformation);
-
-    ChatData *chat = this->chats.value(userId); // user and chat IDs match in TDLib
-    if (chat && chat->updateUserStatus(status))
-        emit chatRolesUpdated(userId, {ChatData::RoleIsOnline});
+    user->info.insert(STATUS, status);
+    processUpdatedUserInformation(userId, user, status);
 }
 
-void TDLibData::updateUserInformation(qlonglong userId, const QVariantMap &userInformation) {
-    this->usersById.insert(userId, userInformation);
-    emit userUpdated(userId, userInformation);
+void TDLibData::processUpdatedUserInformation(qlonglong userId, User *user, const QVariantMap &status) {
+    emit userUpdated(userId, user->info);
+
+    for (qlonglong chatId : chatIdsByUserIds.values(userId)) {
+        ChatData *chat = chats.value(chatId);
+        if (chat && chat->updateUserStatus(user, status))
+            emit chatRolesUpdated(chatId, {ChatData::RoleIsOnline});
+    }
 }
 
 void TDLibData::handleNewChatDiscovered(const QVariantMap &chatInformation) {
     qlonglong chatId = chatInformation.value(ID).toLongLong();
-    ChatData *chat;
     LOG("New chat discovered" << chatId);
-    chat = new ChatData(tdLibWrapper, this->utilities, chatInformation);
+    ChatData *chat = new ChatData(tdLibWrapper, this->utilities, chatInformation);
     this->chats.insert(chatId, chat);
+    if (chat->userId)
+        this->chatIdsByUserIds.insert(chat->userId, chatId);
     emit newChatDiscovered(chatId, chatInformation);
 
     for (const QVariant &chatList : chatInformation.value(CHAT_LISTS).toList()) {

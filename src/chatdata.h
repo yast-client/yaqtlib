@@ -109,16 +109,17 @@ public:
     bool updateLastReadOutboxMessageId(qlonglong messageId);
     QVector<int> updateLastMessage(const QVariantMap &message);
     QVector<int> updateGroup(const TDLibData::Group *group);
-    bool updateUserStatus(const QVariantMap &status);
+    bool updateUserStatus(const TDLibData::User *user, const QVariantMap &status);
     QVector<int> updateAccentColors(int accentColorId, const QString &backgroundCustomEmojiId, const QVariantMap &upgradedGiftColors, int profileAccentColorId, const QString &profileBackgroundCustomEmojiId);
 
 public:
     QVariantMap chatData;
     qlonglong chatId;
-    qlonglong groupId;
+    qlonglong userId = 0;
+    qlonglong groupId = 0;
     QVariantMap verificationStatus;
-    TDLibWrapper::ChatType chatType;
-    TDLibWrapper::ChatMemberStatus memberStatus;
+    TDLibWrapper::ChatType chatType = TDLibWrapper::ChatTypeUnknown;
+    TDLibWrapper::ChatMemberStatus memberStatus = TDLibWrapper::ChatMemberStatusUnknown;
     QHash<MessageSender, ChatAction> chatActions;
     bool online = false;
 };

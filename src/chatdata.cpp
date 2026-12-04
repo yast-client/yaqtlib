@@ -12,19 +12,14 @@
 
 ChatData::ChatData(TDLibWrapper *tdLibWrapper, Utilities *utilities, const QVariantMap &data) :
     BaseMessageableData(tdLibWrapper, utilities),
-    chatId(data.value(ID).toLongLong()),
-    groupId(0),
-    memberStatus(TDLibWrapper::ChatMemberStatusUnknown)
+    chatId(data.value(ID).toLongLong())
 {
     this->updateChatData(data);
 }
 
 ChatData::ChatData(TDLibWrapper *tdLibWrapper, Utilities *utilities, qlonglong chatId) :
     BaseMessageableData(tdLibWrapper, utilities),
-    chatData(),
-    chatId(chatId),
-    groupId(0),
-    memberStatus(TDLibWrapper::ChatMemberStatusUnknown)
+    chatId(chatId)
 {}
 
 void ChatData::updateChatData(const QVariantMap &data) {
@@ -40,7 +35,12 @@ void ChatData::updateChatData(const QVariantMap &data) {
         break;
     case TDLibWrapper::ChatTypePrivate:
     case TDLibWrapper::ChatTypeSecret:
-        this->updateUserStatus(tdLibWrapper->data()->getUserInformation(chatId).value(STATUS).toMap());
+        userId = type.value(USER_ID).toLongLong();
+    {
+        const TDLibData::User *user = tdLibWrapper->data()->getUser(userId);
+        this->updateUserStatus(user, user->info.value(STATUS).toMap());
+    }
+        break;
     default:
         break;
     }
@@ -192,10 +192,12 @@ QVector<int> ChatData::updateGroup(const TDLibData::Group *group) {
     return changedRoles;
 }
 
-bool ChatData::updateUserStatus(const QVariantMap &status) {
-    if (status.isEmpty()) return false;
+bool ChatData::updateUserStatus(const TDLibData::User *user, const QVariantMap &status) {
+    if (!user || status.isEmpty()) return false;
+    TDLibData *tdData = tdLibWrapper->data();
+    if (chatId == tdData->getServiceNotificationsChatId() || userId == tdData->myUserId()) return false;
 
-    bool online = status.value(_TYPE).toString() == TYPE_USER_STATUS_ONLINE;
+    bool online = user->type == TDLibData::User::Type::Regular && status.value(_TYPE).toString() == TYPE_USER_STATUS_ONLINE;
     if (this->online != online) {
         this->online = online;
         return true;

@@ -29,6 +29,16 @@ public:
     explicit TDLibData(TDLibWrapper *tdLibWrapper, TDLibReceiver *tdLibReceiver);
     ~TDLibData();
 
+    struct User {
+        User(const QVariantMap &info);
+        enum class Type { Unknown, Deleted, Regular, Bot };
+
+        void updateInfo(const QVariantMap &info);
+
+        Type type;
+        QVariantMap info;
+    };
+
     struct Group {
         Group(qlonglong id) : groupId(id) {}
         TDLibWrapper::ChatMemberStatus chatMemberStatus() const;
@@ -41,9 +51,14 @@ public:
     void reset();
     Q_INVOKABLE TDLibWrapper::UserPrivacySettingRule getUserPrivacySettingRule(TDLibWrapper::UserPrivacySetting userPrivacySetting);
     inline qlonglong myUserId() const { return myId; }
-    Q_INVOKABLE QVariantMap getUserInformation();
-    Q_INVOKABLE QVariantMap getUserInformation(qlonglong userId);
-    Q_INVOKABLE bool hasUserInformation(qlonglong userId);
+    inline qlonglong getServiceNotificationsChatId() const { return serviceNotificationsChatId; }
+    Q_INVOKABLE inline QVariantMap getUserInformation() { return userInformation; }
+    inline User *getUser(qlonglong userId) { return users.value(userId); }
+    Q_INVOKABLE inline QVariantMap getUserInformation(qlonglong userId) {
+        if (!users.contains(userId)) return {};
+        return users.value(userId)->info;
+    }
+    Q_INVOKABLE inline bool hasUserInformation(qlonglong userId) { return users.contains(userId); }
     const Group* getGroup(qlonglong groupId, bool superGroup) const;
     Q_INVOKABLE QVariantMap getBasicGroup(qlonglong groupId) const;
     Q_INVOKABLE QVariantMap getSuperGroup(qlonglong groupId) const;
@@ -203,23 +218,28 @@ signals:
 private:
     void initializePropertyMaps();
     const Group *updateGroup(qlonglong groupId, const QVariantMap &groupInfo, QHash<qlonglong, Group*> *groups);
-    void updateUserInformation(qlonglong userId, const QVariantMap &userInformation);
+    void processUpdatedUserInformation(qlonglong userId, User *user, const QVariantMap &status);
     void updateChatPositions(qlonglong chatId, const QVariantList &positions);
 
 private:
     TDLibWrapper *tdLibWrapper;
     TDLibReceiver *tdLibReceiver;
     Utilities *utilities;
+
     QQmlPropertyMap* options;
-    qlonglong myId = 0; // cache this option additionally
+    // Some additionaly cached options:
+    qlonglong myId = 0;
+    qlonglong serviceNotificationsChatId = 0;
+
     QVariantMap userInformation;
     QMap<TDLibWrapper::UserPrivacySetting, TDLibWrapper::UserPrivacySettingRule> userPrivacySettingRules;
-    QHash<qlonglong, QVariantMap> usersById;
+    QHash<qlonglong, User*> users;
     QHash<qlonglong, ChatData*> chats;
     QHash<qlonglong, QVariantMap> secretChats;
     QHash<qlonglong, Group*> basicGroups;
     QHash<qlonglong, Group*> superGroups;
     QHash<qlonglong, QVariantMap> communities;
+    QMultiHash<qlonglong, qlonglong> chatIdsByUserIds;
     QStringList activeEmojiReactions;
     QStringList diceEmojis;
     QMap<TDLibWrapper::NotificationSettingsScope, QVariantMap> scopesNotificationSettings;
