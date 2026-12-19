@@ -252,7 +252,7 @@ void ChatFoldersModel::handleChatFoldersUpdated(const QVariantList &newChatFolde
         }
     }
 
-    const int newMainChatListIndex = qMin(mainChatListPosition, chatFolders.length());
+    const int newMainChatListIndex = qMin(mainChatListPosition, chatFolders.length() - 1);
     int oldMainChatListIndex = -1;
     for (int i=0; i < chatFolders.length(); i++)
         if (chatFolders.at(i)->type == FolderMain) {
@@ -302,15 +302,16 @@ void ChatFoldersModel::handleChatFoldersUpdated(const QVariantList &newChatFolde
                 updateChatFolderIndexAt(j);
 
             endInsertRows();
-        } else if (oldIndex != normalizedIndex) {
-            const int newIndex = qMin(normalizedIndex, chatFolders.length());
-            LOG("Moving chat folder" << id << "from" << oldIndex << "to" << newIndex);
-            //                                                              (newIndex < oldIndex) ? newIndex : (newIndex+1)??
-            beginMoveRows(QModelIndex(), oldIndex, oldIndex, QModelIndex(), (newIndex < oldIndex) ? newIndex : (newIndex+1));
-            this->chatFolders.move(oldIndex, newIndex);
-            this->chatFoldersIndexMap.insert(id, newIndex);
+        } else {
+            const int newIndex = qMin(normalizedIndex, chatFolders.length() - 1);
+            if (oldIndex != newIndex) {
+                LOG("Moving chat folder" << id << "from" << oldIndex << "to" << newIndex);
+                beginMoveRows(QModelIndex(), oldIndex, oldIndex, QModelIndex(), (newIndex < oldIndex) ? newIndex : (newIndex+1));
+                this->chatFolders.move(oldIndex, newIndex);
+                this->chatFoldersIndexMap.insert(id, newIndex);
 
-            finishMove(oldIndex, newIndex);
+                finishMove(oldIndex, newIndex);
+            }
         }
     }
 
