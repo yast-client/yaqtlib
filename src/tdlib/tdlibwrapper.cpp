@@ -2051,7 +2051,7 @@ void TDLibWrapper::sendChatAction(qlonglong chatId, TDLibWrapper::ChatActionType
 
 void TDLibWrapper::searchEmojis(const QString &text) {
     LOG("Searching emojis" << text);
-    this->sendRequest(QVariantMap{
+    this->sendRequest({
                           {_TYPE, "searchEmojis"},
                           {TEXT, text},
                           {_EXTRA, text},

@@ -218,6 +218,8 @@ void ChatFoldersModel::handleChatAddedToFolderList(int folderId, ChatData *chatD
 void ChatFoldersModel::handleChatFoldersUpdated(const QVariantList &newChatFolders, int mainChatListPosition, bool /*tagsEnabled*/) {
     LOG("Chat folders list updated" << newChatFolders.count());
 
+    if (settings->mainChatListPosition() >= 0)
+        mainChatListPosition = settings->mainChatListPosition();
     this->mainChatListIndex = -1;
 
     //int firstAlteredIndex = -1;
@@ -298,7 +300,7 @@ void ChatFoldersModel::handleChatFoldersUpdated(const QVariantList &newChatFolde
             beginInsertRows(QModelIndex(), insertionIndex, insertionIndex);
             this->chatFolders.insert(insertionIndex, new ChatFolderData(folder));
 
-            for(int j = insertionIndex; j < chatFolders.size(); ++j)
+            for (int j = insertionIndex; j < chatFolders.size(); j++)
                 updateChatFolderIndexAt(j);
 
             endInsertRows();

@@ -86,9 +86,11 @@ public:
     SETTING(int, tdLogVerbosity, 2)
     ENUM_SETTING(LogStream, logStream, LogStreamDefault)
 
+    // Debugging
     ENUM_SETTING(SponsoredMess, sponsoredMess, SponsoredMessHandle)
     SETTING_(int, sponsoredMessagesMessagesBetween)
     ENUM_SETTING(SponsoredChats, sponsoredChats, SponsoredChatsHandle)
+    SETTING(int, mainChatListPosition, -1)
 
     SETTING(bool, sendMarkdown, true)
 
