@@ -173,6 +173,7 @@ signals:
     void animatedEmojiMessageClicked(qlonglong chatId, qlonglong messageId, const QVariantMap &sticker);
     void hashtagsReceived(const QStringList &hashtags, const QString &extra);
     void collectibleItemInfoReceived(const QVariantMap &info, const QString &item, bool isPhone);
+    void createdBasicGroupChatReceived(qlonglong chatId, const QVariantList &failedToAddMembers);
 
 private:
     typedef void (TDLibReceiver::*Handler)(const QVariantMap &);
@@ -317,6 +318,7 @@ private:
         {"updateAnimatedEmojiMessageClicked", &TDLibReceiver::processUpdateAnimatedEmojiMessageClicked},
         {"hashtags", &TDLibReceiver::processHashtags},
         {"collectibleItemInfo", &TDLibReceiver::processCollectibleItemInfo},
+        {"createdBasicGroupChat", &TDLibReceiver::processCreatedBasicGroupChat},
 
         // Abstract handlers defined as normal ones (besides update)
         {"loginUrlInfoOpen", &TDLibReceiver::processLoginUrlInfoOpen},
@@ -482,6 +484,7 @@ private:
     void processUpdateAnimatedEmojiMessageClicked(const QVariantMap &data);
     void processHashtags(const QVariantMap &data);
     void processCollectibleItemInfo(const QVariantMap &data);
+    void processCreatedBasicGroupChat(const QVariantMap &data);
 
 public:
     void handleUpdate(const QVariantMap &update);

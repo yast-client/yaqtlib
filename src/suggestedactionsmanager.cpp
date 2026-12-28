@@ -11,7 +11,6 @@ namespace {
     const QString TYPE_SUGGESTED_ACTION_CONVERT_TO_BROADCAST_GROUP = QStringLiteral("suggestedActionConvertToBroadcastGroup");
 
     const QString TYPE_SUGGESTED_ACTION_CUSTOM = QStringLiteral("suggestedActionCustom");
-    const QString DESCRIPTION = QStringLiteral("description");
 }
 
 SuggestedActionsManager::CustomSuggestedAction::CustomSuggestedAction(QVariantMap title, QVariantMap description, QString url) :

@@ -302,6 +302,8 @@ public:
     Q_INVOKABLE void createNewSecretChat(qlonglong userId, const QVariant &extra);
     Q_INVOKABLE void createSupergroupChat(qlonglong supergroupId, const QVariant &extra);
     Q_INVOKABLE void createBasicGroupChat(qlonglong basicGroupId, const QVariant &extra);
+    Q_INVOKABLE void createNewBasicGroupChat(const QString &title, const QVariantList &userIds = {}, int messageAutoDeleteTime = 0);
+    Q_INVOKABLE void createNewSupergroupChat(const QString &title, const QVariant &extra, bool isForum = false, bool isChannel = false, const QString &description = {}, int messageAutoDeleteTime = 0, bool forImport = false);
     Q_INVOKABLE void getGroupsInCommon(qlonglong userId, int limit, int offset = 0);
     Q_INVOKABLE void getUserProfilePhotos(qlonglong userId, int limit, int offset);
     Q_INVOKABLE void setChatPermissions(qlonglong chatId, const QVariantMap &chatPermissions);
@@ -607,6 +609,7 @@ signals:
     void hashtagsChanged();
     void searchedForTagsChanged();
     void collectibleItemInfoReceived(const QVariantMap &info, const QString &item, bool isPhone);
+    void createdBasicGroupChatReceived(qlonglong chatId, const QVariantList &failedToAddMembers);
 
     // Link types
     void internalLinkTypeProxyReceived(const QString &server, int port, const QVariantMap &type);

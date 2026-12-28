@@ -28,7 +28,6 @@
 #include "debuglog.h"
 
 namespace {
-    const QString MESSAGE_IDS("message_ids");
     const QString VALUE("value");
     const QString REPLY_TO("reply_to");
     const QString TYPE_CHAT_LIST_MAIN("chatListMain");
@@ -97,6 +96,7 @@ namespace {
     const QString IS_ANONYMOUS("is_anonymous");
     const QString PHONE_NUMBER_PREFIX("phone_number_prefix");
     const QString LANGUAGE_CODE("language_code");
+    const QString MESSAGE_AUTO_DELETE_TIME("message_auto_delete_time");
 
     const QString EXTRA_RECENTLY_FOUND("recentlyFound");
     const QString EXTRA_OPEN_DIRECTLY("openDirectly");
@@ -291,6 +291,7 @@ void TDLibWrapper::initializeTDLibReceiver() {
     connect(tdLibReceiver, &TDLibReceiver::animatedEmojiMessageClicked, this, &TDLibWrapper::animatedEmojiMessageClicked);
     connect(tdLibReceiver, &TDLibReceiver::hashtagsReceived, this, &TDLibWrapper::hashtagsReceived);
     connect(tdLibReceiver, &TDLibReceiver::collectibleItemInfoReceived, this, &TDLibWrapper::collectibleItemInfoReceived);
+    connect(tdLibReceiver, &TDLibReceiver::createdBasicGroupChatReceived, this, &TDLibWrapper::createdBasicGroupChatReceived);
 }
 
 void TDLibWrapper::initializeTDLibData() {
@@ -586,7 +587,7 @@ void TDLibWrapper::sendPollMessage(qlonglong chatId, const QString &question, co
     };
 
     if (!description.isEmpty())
-        inputMessageContent.insert("description", QVariantMap{{TEXT, description}});
+        inputMessageContent.insert(DESCRIPTION, QVariantMap{{TEXT, description}});
 
     QVariantList newOptions;
     for (const QString &option : options)
@@ -624,7 +625,7 @@ void TDLibWrapper::forwardMessages(qlonglong chatId, const QString &fromChatId, 
         {_TYPE, "forwardMessages"},
         {CHAT_ID, chatId},
         {"from_chat_id", fromChatId},
-        {"message_ids", messageIds},
+        {MESSAGE_IDS, messageIds},
         {"send_copy", sendCopy},
         {"remove_caption", removeCaption}
     };
@@ -763,11 +764,11 @@ void TDLibWrapper::editMessageCaption(qlonglong chatId, const QString &messageId
 }
 
 void TDLibWrapper::deleteMessages(qlonglong chatId, const QVariantList messageIds, bool revoke) {
-    LOG("Deleting some messages" << chatId << messageIds);
+    LOG("Deleting messages" << chatId << messageIds << "revoke:" << revoke);
     this->sendRequest(QVariantMap{
         {_TYPE, "deleteMessages"},
         {CHAT_ID, chatId},
-        {"message_ids", messageIds},
+        {MESSAGE_IDS, messageIds},
         {"revoke", revoke}
     });
 }
@@ -912,15 +913,39 @@ void TDLibWrapper::createSupergroupChat(qlonglong supergroupId, const QVariant &
 
 void TDLibWrapper::createBasicGroupChat(qlonglong basicGroupId, const QVariant &extra) {
     LOG("Creating Basic Group Chat");
-    this->sendRequest(QVariantMap{
+    sendRequest({
         {_TYPE, "createBasicGroupChat"},
         {BASIC_GROUP_ID, basicGroupId},
         {_EXTRA, ensureNonJsVariant(extra)}
     });
 }
 
+void TDLibWrapper::createNewBasicGroupChat(const QString &title, const QVariantList &userIds, int messageAutoDeleteTime) {
+    LOG("Creating new basic group" << title << "with" << userIds.size() << "users" << "auto delete time" << messageAutoDeleteTime);
+    sendRequest({
+        {_TYPE, "createNewBasicGroupChat"},
+        {TITLE, title},
+        {USER_IDS, userIds},
+        {MESSAGE_AUTO_DELETE_TIME, messageAutoDeleteTime}
+    });
+}
+
+void TDLibWrapper::createNewSupergroupChat(const QString &title, const QVariant &extra, bool isForum, bool isChannel, const QString &description, int messageAutoDeleteTime, bool forImport) {
+    LOG("Creating supergroup" << title << "forum:" << isForum << "channel:" << isChannel << description << "auto delete time" << messageAutoDeleteTime << "for import" << forImport);
+    sendRequest({
+        {_TYPE, "createNewSupergroupChat"},
+        {TITLE, title},
+        {"is_forum", isForum},
+        {"is_channel", isChannel},
+        {DESCRIPTION, description},
+        {MESSAGE_AUTO_DELETE_TIME, messageAutoDeleteTime},
+        {"for_import", forImport},
+        {_EXTRA, ensureNonJsVariant(extra)}
+    });
+}
+
 void TDLibWrapper::getGroupsInCommon(qlonglong userId, int limit, int offset) {
-    LOG("Retrieving Groups in Common");
+    LOG("Getting groups in common" << userId << limit << offset);
     this->sendRequest(QVariantMap{
         {_TYPE, "getGroupsInCommon"},
         {_EXTRA, "getGroupsInCommon:" + QString::number(userId)},
@@ -965,7 +990,7 @@ void TDLibWrapper::setChatDescription(qlonglong chatId, const QString &descripti
     this->sendRequest({
         {_TYPE, "setChatDescription"},
         {CHAT_ID, chatId},
-        {"description", description}
+        {DESCRIPTION, description}
     });
 }
 
@@ -1111,7 +1136,7 @@ void TDLibWrapper::addContact(qlonglong userId, const QString &firstName, const 
 
 void TDLibWrapper::removeContacts(const QVariantList &userIds) {
     LOG("Removing" << userIds.size() << "contacts");
-    const QVariantMap extra{{_TYPE, "removeContacts"}, {"user_ids", userIds}};
+    const QVariantMap extra{{_TYPE, "removeContacts"}, {USER_IDS, userIds}};
     QVariantMap requestObject = extra;
     requestObject.insert(_EXTRA, extra);
     sendRequest(requestObject);

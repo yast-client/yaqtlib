@@ -17,10 +17,12 @@ extern const QString _EXTRA;
 extern const QString ID;
 extern const QString CHAT_ID;
 extern const QString USER_ID;
+extern const QString USER_IDS;
 extern const QString BASIC_GROUP_ID;
 extern const QString SUPERGROUP_ID;
 extern const QString SECRET_CHAT_ID;
 extern const QString MESSAGE_ID;
+extern const QString MESSAGE_IDS;
 extern const QString COMMUNITY_ID;
 extern const QString BOT_USER_ID;
 extern const QString CUSTOM_EMOJI_ID;
@@ -60,6 +62,7 @@ extern const QString IS_MARKED_AS_UNREAD;
 extern const QString PINNED_MESSAGE_ID;
 extern const QString UNREAD_UNMUTED_COUNT;
 extern const QString VIEW_AS_TOPICS;
+extern const QString DESCRIPTION;
 
 // Usernames
 extern const QString USERNAME;

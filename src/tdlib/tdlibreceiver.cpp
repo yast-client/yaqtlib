@@ -16,7 +16,6 @@ namespace {
     const QString STATE("state");
     const QString LIST("list");
     const QString OLD_MESSAGE_ID("old_message_id");
-    const QString MESSAGE_IDS("message_ids");
     const QString MESSAGES("messages");
     const QString VALUE("value");
     const QString POSITION("position");
@@ -49,6 +48,7 @@ namespace {
     const QString NEXT_FROM_MESSAGE_ID("next_from_message_id");
     const QString STICKER_IDS("sticker_ids");
     const QString CARRIER_ID("carrier_id");
+    const QString FAILED_TO_ADD_MEMBERS("failed_to_add_members");
 
     const QString TYPE_STICKER_SET_INFO("stickerSetInfo");
     const QString TYPE_STICKER_SET("stickerSet");
@@ -557,7 +557,7 @@ void TDLibReceiver::processUpdateMessageIsPinned(const QVariantMap &data) {
 void TDLibReceiver::processUsers(const QVariantMap &data)
 {
     LOG("Received Users");
-    emit usersReceived(data.value(_EXTRA).toString(), data.value("user_ids").toList(), data.value(TOTAL_COUNT).toInt());
+    emit usersReceived(data.value(_EXTRA).toString(), data.value(USER_IDS).toList(), data.value(TOTAL_COUNT).toInt());
 }
 
 void TDLibReceiver::processMessageSenders(const QVariantMap &data)
@@ -603,7 +603,7 @@ void TDLibReceiver::processUpdateMessageEdited(const QVariantMap &data)
 
 void TDLibReceiver::processImportedContacts(const QVariantMap &data) {
     const QVariantList importerCount = data.value("importer_count").toList();
-    const QVariantList userIds = data.value("user_ids").toList();
+    const QVariantList userIds = data.value(USER_IDS).toList();
     const QString extra = data.value(_EXTRA).toString();
 
     LOG("Received importedContacts" << importerCount.size() << userIds.size() << extra);
@@ -1457,4 +1457,11 @@ void TDLibReceiver::processCollectibleItemInfo(const QVariantMap &data) {
     item.chop(1);
     LOG("Collectible item info received phone:" << phone << item);
     emit collectibleItemInfoReceived(info, item, phone);
+}
+
+void TDLibReceiver::processCreatedBasicGroupChat(const QVariantMap &data) {
+    qlonglong chatId = data.value(CHAT_ID).toLongLong();
+    const QVariantList failedToAddMembers = data.value(FAILED_TO_ADD_MEMBERS).toMap().value(FAILED_TO_ADD_MEMBERS).toList();
+    LOG("Received created basic group chat" << chatId << ", failed to add" << failedToAddMembers.length() << "members");
+    emit createdBasicGroupChatReceived(chatId, failedToAddMembers);
 }
