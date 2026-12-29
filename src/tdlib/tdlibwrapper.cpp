@@ -292,6 +292,7 @@ void TDLibWrapper::initializeTDLibReceiver() {
     connect(tdLibReceiver, &TDLibReceiver::hashtagsReceived, this, &TDLibWrapper::hashtagsReceived);
     connect(tdLibReceiver, &TDLibReceiver::collectibleItemInfoReceived, this, &TDLibWrapper::collectibleItemInfoReceived);
     connect(tdLibReceiver, &TDLibReceiver::createdBasicGroupChatReceived, this, &TDLibWrapper::createdBasicGroupChatReceived);
+    connect(tdLibReceiver, &TDLibReceiver::accountTtlReceived, this, &TDLibWrapper::accountTtlReceived);
 }
 
 void TDLibWrapper::initializeTDLibData() {
@@ -3250,4 +3251,14 @@ void TDLibWrapper::setMessageFactCheck(qlonglong chatId, qlonglong messageId, co
 void TDLibWrapper::openMessageContent(qlonglong chatId, qlonglong messageId) {
     LOG("Opening message content" << chatId << messageId);
     sendRequest({{_TYPE, "openMessageContent"}, {CHAT_ID, chatId}, {MESSAGE_ID, messageId}});
+}
+
+void TDLibWrapper::getAccountTtl() {
+    LOG("Getting account ttl");
+    sendRequest({{_TYPE, "getAccountTtl"}});
+}
+
+void TDLibWrapper::setAccountTtl(int days) {
+    LOG("Setting account ttl" << days);
+    sendRequest({{_TYPE, "setAccountTtl"}, {"ttl", QVariantMap{{"days", days}}}});
 }

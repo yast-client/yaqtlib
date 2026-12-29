@@ -1465,3 +1465,9 @@ void TDLibReceiver::processCreatedBasicGroupChat(const QVariantMap &data) {
     LOG("Received created basic group chat" << chatId << ", failed to add" << failedToAddMembers.length() << "members");
     emit createdBasicGroupChatReceived(chatId, failedToAddMembers);
 }
+
+void TDLibReceiver::processAccountTtl(const QVariantMap &data) {
+    int days = data.value("days").toInt();
+    LOG("Received account ttl" << days);
+    emit accountTtlReceived(days);
+}

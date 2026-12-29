@@ -478,6 +478,8 @@ public:
     Q_INVOKABLE void getCollectibleItemInfo(const QString &item, bool phone = false);
     Q_INVOKABLE void setMessageFactCheck(qlonglong chatId, qlonglong messageId, const QVariantMap &text);
     Q_INVOKABLE void openMessageContent(qlonglong chatId, qlonglong messageId);
+    Q_INVOKABLE void getAccountTtl();
+    Q_INVOKABLE void setAccountTtl(int days);
 
     // Synchronous functions
     Q_INVOKABLE QVariantMap getMarkdownText(const QVariantMap &formattedText);
@@ -610,6 +612,7 @@ signals:
     void searchedForTagsChanged();
     void collectibleItemInfoReceived(const QVariantMap &info, const QString &item, bool isPhone);
     void createdBasicGroupChatReceived(qlonglong chatId, const QVariantList &failedToAddMembers);
+    void accountTtlReceived(int days);
 
     // Link types
     void internalLinkTypeProxyReceived(const QString &server, int port, const QVariantMap &type);
