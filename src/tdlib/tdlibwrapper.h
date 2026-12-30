@@ -511,13 +511,13 @@ signals:
 
     // Full infos, misc. related stuff
     void userFullInfoReceived(qlonglong userId, const QVariantMap &userFullInfo);
-    void userFullInfoUpdated(qlonglong userId, const QVariantMap &userFullInfo);
+    void userFullInfoReceivedUpdated(qlonglong userId, const QVariantMap &userFullInfo);
     void basicGroupFullInfoReceived(qlonglong groupId, const QVariantMap &groupFullInfo);
-    void basicGroupFullInfoUpdated(qlonglong groupId, const QVariantMap &groupFullInfo);
+    void basicGroupFullInfoReceivedUpdated(qlonglong groupId, const QVariantMap &groupFullInfo);
     void supergroupFullInfoReceived(qlonglong groupId, const QVariantMap &groupFullInfo);
-    void supergroupFullInfoUpdated(qlonglong groupId, const QVariantMap &groupFullInfo);
+    void supergroupFullInfoReceivedUpdated(qlonglong groupId, const QVariantMap &groupFullInfo);
     void communityFullInfoReceived(qlonglong communityId, const QVariantMap &communityFullInfo);
-    void communityFullInfoUpdated(qlonglong communityId, const QVariantMap &communityFullInfo);
+    void communityFullInfoReceivedUpdated(qlonglong communityId, const QVariantMap &communityFullInfo);
 
     void chatOnlineMemberCountUpdated(qlonglong chatId, int onlineMemberCount);
     void chatMembersReceived(qlonglong chatId, const QVariantList &members, int totalMembers);
