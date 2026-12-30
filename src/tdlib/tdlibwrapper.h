@@ -491,33 +491,65 @@ signals:
     void authorizationStateChanged();
     void ready();
     void clearContent();
+    void responseForRequestIdReceived(qlonglong requestId, const QVariantMap &response);
+    void okReceived(const QVariant &extra);
+    void errorReceived(int code, const QString &message, const QVariant &extra);
     void connectionStateChanged(const TDLibWrapper::ConnectionState &connectionState);
     void fileUpdated(int fileId, const QVariantMap &fileInformation);
 
+    // Chat lists
     void mainChatListChatsLoaded();
     void archiveChatListChatsLoaded();
     void folderChatListChatsLoaded(int folderId);
 
-    void responseForRequestIdReceived(qlonglong requestId, const QVariantMap &response);
+    // General
+    void chatsReceived(const QString &extra, const QVariantList &chatIds, const int totalCount);
+    void chatReceived(const QVariantMap &chat, const QVariant &extra);
+    void usersReceived(const QString &extra, const QVariantList &userIds, int totalCount);
+    void messageSendersReceived(const QString &extra, const QVariantList &messageSenders, int totalCount);
+    void sponsoredChatsReceived(const QVariantList &chats);
+
+    // Full infos, misc. related stuff
+    void userFullInfoReceived(qlonglong userId, const QVariantMap &userFullInfo);
+    void userFullInfoUpdated(qlonglong userId, const QVariantMap &userFullInfo);
+    void basicGroupFullInfoReceived(qlonglong groupId, const QVariantMap &groupFullInfo);
+    void basicGroupFullInfoUpdated(qlonglong groupId, const QVariantMap &groupFullInfo);
+    void supergroupFullInfoReceived(qlonglong groupId, const QVariantMap &groupFullInfo);
+    void supergroupFullInfoUpdated(qlonglong groupId, const QVariantMap &groupFullInfo);
+    void communityFullInfoReceived(qlonglong communityId, const QVariantMap &communityFullInfo);
+    void communityFullInfoUpdated(qlonglong communityId, const QVariantMap &communityFullInfo);
+
     void chatOnlineMemberCountUpdated(qlonglong chatId, int onlineMemberCount);
+    void chatMembersReceived(qlonglong chatId, const QVariantList &members, int totalMembers);
+    void chatPhotosReceived(qlonglong chatId, const QVariantList &photos, int totalCount);
+
+    // Messages
     void messagesReceived(qlonglong chatId, int extra, const QVariantList &messages, int totalCount);
     void foundChatMessagesReceived(qlonglong chatId, SearchMessagesFilter filter, int extra, const QVariantList &messages, int totalCount, qlonglong nextFromMessageId);
     void sponsoredMessagesReceived(qlonglong chatId, const QVariantList &messages, int messagesBetween);
-    void messageLinkInfoReceived(bool isPublic, qlonglong chatId, const QVariantMap &topicId, qlonglong messageId, int mediaTimestamp, bool forAlbum);
     void newMessageReceived(qlonglong chatId, const QVariantMap &message);
-    void copyToDownloadsSuccessful(const QString &fileName, const QString &filePath);
-    void copyToDownloadsError();
     void messageReceived(qlonglong chatId, qlonglong messageId, const QVariantMap &message, const QString &extra);
     void messageSendSucceeded(qlonglong chatId, qlonglong oldMessageId, qlonglong messageId, const QVariantMap &message);
+    void messageIsPinnedUpdated(qlonglong chatId, qlonglong messageId, bool isPinned);
+    void messageNotFound(qlonglong chatId, qlonglong messageId);
+    void messageInteractionInfoUpdated(qlonglong chatId, qlonglong messageId, const QVariantMap &updatedInfo);
+    void messageSuggestedPostInfoUpdated(qlonglong chatId, qlonglong messageId, const QVariantMap &suggestedPostInfo);
+    void messageContentOpened(qlonglong chatId, qlonglong messageId);
+    void messageFactCheckUpdated(qlonglong chatId, qlonglong messageId, const QVariantMap &factCheck);
+
+    // Notifications
     void activeNotificationsUpdated(const QVariantList &notificationGroups);
     void notificationGroupUpdated(const QVariantMap &update);
     void notificationUpdated(int groupId, const QVariantMap &notification);
     void messageContentUpdated(qlonglong chatId, qlonglong messageId, const QVariantMap &newContent);
     void messageEditedUpdated(qlonglong chatId, qlonglong messageId, int editDate, const QVariantMap &replyMarkup);
     void messagesDeleted(qlonglong chatId, const QList<qlonglong> &messageIds);
-    void chatsReceived(const QString &extra, const QVariantList &chatIds, const int totalCount);
-    void sponsoredChatsReceived(const QVariantList &chats);
-    void chatReceived(const QVariantMap &chat, const QVariant &extra);
+    void notificationSoundReceived(const QString &soundId, const QVariantMap &sound, const QString &extra);
+    void notificationSoundsReceived(const QVariantList &sounds);
+    void savedNotificationSoundsUpdated(const QStringList &soundIds);
+    void savedNotificationSoundErrorReceived(const QString &soundId);
+
+    // Stickers
     void recentStickersUpdated(bool isAttached, const QList<int> &stickerIds);
     void recentStickersReceived(const QVariantList &stickers);
     void favoriteStickersUpdated(const QList<int> &stickerIds);
@@ -528,25 +560,13 @@ signals:
     void installedStickerSetsReceived(StickerType stickerType, const QVariantList &stickerSets);
     void stickerSetsReceived(const QVariantList &stickerSets);
     void stickerSetReceived(const QString &stickerSetId, const QVariantMap &stickerSet);
-    void chatMembersReceived(qlonglong chatId, const QVariantList &members, int totalMembers);
-    void userFullInfoReceived(qlonglong userId, const QVariantMap &userFullInfo);
-    void userFullInfoUpdated(qlonglong userId, const QVariantMap &userFullInfo);
-    void basicGroupFullInfoReceived(qlonglong groupId, const QVariantMap &groupFullInfo);
-    void supergroupFullInfoReceived(qlonglong groupId, const QVariantMap &groupFullInfo);
-    void basicGroupFullInfoUpdated(qlonglong groupId, const QVariantMap &groupFullInfo);
-    void supergroupFullInfoUpdated(qlonglong groupId, const QVariantMap &groupFullInfo);
-    void chatPhotosReceived(qlonglong chatId, const QVariantList &photos, int totalCount);
-    void messageIsPinnedUpdated(qlonglong chatId, qlonglong messageId, bool isPinned);
-    void usersReceived(const QString &extra, const QVariantList &userIds, int totalCount);
-    void messageSendersReceived(const QString &extra, const QVariantList &messageSenders, int totalCount);
-    void errorReceived(int code, const QString &message, const QVariant &extra);
+
+    void copyToDownloadsSuccessful(const QString &fileName, const QString &filePath);
+    void copyToDownloadsError();
     void serviceNotificationReceived(const QString &type, const QVariantMap &content);
     void contactsImported(const QVariantList &importerCount, const QVariantList &userIds, const QString &extra);
-    void messageNotFound(qlonglong chatId, qlonglong messageId);
     void inlineQueryResultsReceived(const QString &inlineQueryId, const QString &nextOffset, const QVariantList &results, const QVariantMap &button, const QString &extra);
     void callbackQueryAnswer(const QString &text, bool alert, const QString &url);
-    void messageInteractionInfoUpdated(qlonglong chatId, qlonglong messageId, const QVariantMap &updatedInfo);
-    void okReceived(const QVariant &extra);
     void sessionsReceived(int inactiveSessionTtlDays, const QVariantList &sessions);
     void availableReactionsReceived(qlonglong chatId, qlonglong messageId, const QVariantMap &reactions, ReactionUnavailabilityReason unavailabilityReason);
     void messageMentionRead(qlonglong chatId, qlonglong messageId);
@@ -565,17 +585,12 @@ signals:
     void chatFoldersUpdated(const QVariantList &chatFolders, int mainChatListPosition, bool tagsEnabled);
     void forumTopicsReceived(qlonglong chatId, int totalCount, QVariantList topics, qint32 nextOffsetDate, qlonglong nextOffsetMessageId, int nextOffsetForumTopicId);
     void chatJoinRequestsReceived(qlonglong chatId, int totalCount, const QVariantList &requests);
-    void deepLinkInfoReceived(const QVariantMap &text, bool needUpdateApplication);
     void userReceived(const QVariantMap &user);
-    void chatInviteLinkInfoReceived(const QString &link, const QVariantMap &info);
     void threadMessagesReceived(qlonglong chatId, qlonglong messageId, int extra, const QVariantList &messages, int totalCount);
     void forumTopicMessagesReceived(qlonglong chatId, int forumTopicId, int extra, const QVariantList &messages, int totalCount);
     void forumTopicUpdated(qlonglong chatId, int forumTopicId, const QVariantMap &update);
     void forumTopicInfoUpdated(qlonglong chatId, int forumTopicId, const QVariantMap &info);
     void forumTopicReceived(qlonglong chatId, int forumTopicId, const QVariantMap &topic);
-    void messageSuggestedPostInfoUpdated(qlonglong chatId, qlonglong messageId, const QVariantMap &suggestedPostInfo);
-    void messageContentOpened(qlonglong chatId, qlonglong messageId);
-    void messageFactCheckUpdated(qlonglong chatId, qlonglong messageId, const QVariantMap &factCheck);
     void forumTopicNotFound(qlonglong chatId, int forumTopicId);
     void stickerSetUpdated(const QString &stickerSetId, const QVariantMap &stickerSet);
     void pollVotersReceived(const QString &extra, const QVariantList &voters, int totalCount);
@@ -585,10 +600,6 @@ signals:
     void proxyPingErrorReceived(const QString &server, int port, const QVariantMap &type);
     void pingReceived(double ping);
     void pingErrorReceived();
-    void notificationSoundReceived(const QString &soundId, const QVariantMap &sound, const QString &extra);
-    void notificationSoundsReceived(const QVariantList &sounds);
-    void savedNotificationSoundsUpdated(const QStringList &soundIds);
-    void savedNotificationSoundErrorReceived(const QString &soundId);
     void callIdReceived(int id);
     void callUpdated(int id, qlonglong uniqueId, qlonglong userId, bool outgoing, bool video, const QVariantMap &state);
     void newCallSignalingDataReceived(int callId, const QByteArray &data);
@@ -599,8 +610,6 @@ signals:
     void messageUnreadReactionsUpdated(qlonglong chatId, qlonglong messageId, const QVariantList &unreadReactions);
     void messageContainsUnreadPollVotesUpdated(qlonglong chatId, qlonglong messageId, bool value);
     void messageEphemeralContentUpdated(qlonglong chatId, qlonglong messageId, const QVariantMap &ephemeralContent);
-    void communityFullInfoReceived(qlonglong communityId, const QVariantMap &communityFullInfo);
-    void communityFullInfoUpdated(qlonglong communityId, const QVariantMap &communityFullInfo);
     void communityIdReceived(qlonglong communityId);
     void userLinkReceived(const QString &link, int expiresIn);
     void webProxyCarrierOpened(int carrierId, const QVariantMap &carrier);
@@ -614,16 +623,19 @@ signals:
     void createdBasicGroupChatReceived(qlonglong chatId, const QVariantList &failedToAddMembers);
     void accountTtlReceived(int days);
 
-    // Link types
+    // Links
+    void internalLinkTypeReceived(const QVariantMap &type, const QString &extra); // For non-default extra value
+
     void internalLinkTypeProxyReceived(const QString &server, int port, const QVariantMap &type);
     void internalLinkTypeSettingsReceived(const QString &section, const QString &subsection);
     void linkUnsupportedByApp(const QString &type);
 
+    void chatInviteLinkInfoReceived(const QString &link, const QVariantMap &info);
+    void messageLinkInfoReceived(bool isPublic, qlonglong chatId, const QVariantMap &topicId, qlonglong messageId, int mediaTimestamp, bool forAlbum);
+    void deepLinkInfoReceived(const QVariantMap &text, bool needUpdateApplication);
+
     // FormattedText links
     void searchHashtag(const QString &text, bool cashtag = false);
-
-    // For non-default extra value
-    void internalLinkTypeReceived(const QVariantMap &type, const QString &extra);
 
     // Non-internal links
     void openUrl(const QString &url, bool inApp = false, bool skipConfirmation = false);
