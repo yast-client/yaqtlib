@@ -908,7 +908,7 @@ void TDLibWrapper::createNewSecretChat(qlonglong userId, const QVariant &extra) 
 }
 
 void TDLibWrapper::createSupergroupChat(qlonglong supergroupId, const QVariant &extra) {
-    LOG("Creating Supergroup Chat");
+    LOG("Creating supergroup chat");
     this->sendRequest(QVariantMap{
         {_TYPE, "createSupergroupChat"},
         {SUPERGROUP_ID, supergroupId},
@@ -917,7 +917,7 @@ void TDLibWrapper::createSupergroupChat(qlonglong supergroupId, const QVariant &
 }
 
 void TDLibWrapper::createBasicGroupChat(qlonglong basicGroupId, const QVariant &extra) {
-    LOG("Creating Basic Group Chat");
+    LOG("Creating basic group chat");
     sendRequest({
         {_TYPE, "createBasicGroupChat"},
         {BASIC_GROUP_ID, basicGroupId},
@@ -926,7 +926,7 @@ void TDLibWrapper::createBasicGroupChat(qlonglong basicGroupId, const QVariant &
 }
 
 void TDLibWrapper::createNewBasicGroupChat(const QString &title, const QVariantList &userIds, int messageAutoDeleteTime) {
-    LOG("Creating new basic group" << title << "with" << userIds.size() << "users" << "auto delete time" << messageAutoDeleteTime);
+    LOG("Creating a new basic group" << title << "with" << userIds.size() << "users" << "auto delete time" << messageAutoDeleteTime);
     sendRequest({
         {_TYPE, "createNewBasicGroupChat"},
         {TITLE, title},
@@ -936,7 +936,7 @@ void TDLibWrapper::createNewBasicGroupChat(const QString &title, const QVariantL
 }
 
 void TDLibWrapper::createNewSupergroupChat(const QString &title, const QVariant &extra, bool isForum, bool isChannel, const QString &description, int messageAutoDeleteTime, bool forImport) {
-    LOG("Creating supergroup" << title << "forum:" << isForum << "channel:" << isChannel << description << "auto delete time" << messageAutoDeleteTime << "for import" << forImport);
+    LOG("Creating a new supergroup" << title << "forum:" << isForum << "channel:" << isChannel << description << "auto delete time" << messageAutoDeleteTime << "for import" << forImport);
     sendRequest({
         {_TYPE, "createNewSupergroupChat"},
         {TITLE, title},
@@ -3265,4 +3265,9 @@ void TDLibWrapper::getAccountTtl() {
 void TDLibWrapper::setAccountTtl(int days) {
     LOG("Setting account ttl" << days);
     sendRequest({{_TYPE, "setAccountTtl"}, {"ttl", QVariantMap{{"days", days}}}});
+}
+
+void TDLibWrapper::upgradeBasicGroupChatToSupergroupChat(qlonglong chatId, const QVariant &extra) {
+    LOG("Upgrading basic group to supergroup" << chatId << extra);
+    sendRequest({{_TYPE, "upgradeBasicGroupChatToSupergroupChat"}, {CHAT_ID, chatId}, {_EXTRA, ensureNonJsVariant(extra)}});
 }

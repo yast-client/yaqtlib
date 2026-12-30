@@ -480,6 +480,7 @@ public:
     Q_INVOKABLE void openMessageContent(qlonglong chatId, qlonglong messageId);
     Q_INVOKABLE void getAccountTtl();
     Q_INVOKABLE void setAccountTtl(int days);
+    Q_INVOKABLE void upgradeBasicGroupChatToSupergroupChat(qlonglong chatId, const QVariant &extra);
 
     // Synchronous functions
     Q_INVOKABLE QVariantMap getMarkdownText(const QVariantMap &formattedText);
