@@ -93,6 +93,8 @@ public:
     Q_INVOKABLE static bool isHashtagBeginning(const QString &text);
     Q_INVOKABLE static bool isHashtagOrCashtagBeginning(const QString &text);
 
+    Q_INVOKABLE static QString getStorageUsagePercentage(qlonglong usedBytes);
+
 private:
     struct FormattedTextReplacement;
 

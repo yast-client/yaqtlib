@@ -16,6 +16,7 @@
 #include <QNetworkReply>
 #include <QRegularExpression>
 #include <QSet>
+#include <QStorageInfo>
 
 #define DEBUG_MODULE Utilities
 #include "debuglog.h"
@@ -1000,4 +1001,18 @@ bool Utilities::isHashtagOrCashtagBeginning(const QString &text) {
         return true;
     }
     return false;
+}
+
+QString Utilities::getStorageUsagePercentage(qlonglong usedBytes) {
+    QStorageInfo info(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));
+    if (!info.isValid()) return {};
+
+    const qint64 total = info.bytesTotal();
+    if (total <= 0) return {};
+    const qint64 totalUsed = total - qBound<qint64>(0, info.bytesAvailable(), total);
+    usedBytes = qMin(usedBytes, totalUsed);
+
+    const double result = static_cast<double>(usedBytes) / static_cast<double>(total) * 100.0;
+    if (result < 0.1) return {};
+    return QLocale().toString(result, 'f', 1) + '%';
 }
